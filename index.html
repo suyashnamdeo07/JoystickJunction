@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOYSTICK JUNCTION — Ultimate Gaming Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --bg:#07070d;
+  --bg2:#0c0c16;
+  --panel:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.09);
+  --text:#eae8f6;
+  --dim:#8d8ba6;
+  --violet:#8b5cf6;
+  --blue:#22d3ee;
+  --pink:#ff3fa4;
+  --green:#00ffb2;
+  --grad: linear-gradient(120deg,var(--violet),var(--blue));
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+section[id]{scroll-margin-top:86px;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Sora',sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+::selection{background:var(--violet);color:#fff;}
+h1,h2,h3,.display{font-family:'Orbitron',sans-serif;}
+.eyebrow{font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.35em;text-transform:uppercase;font-size:12px;color:var(--blue);}
+a{color:inherit;text-decoration:none;}
+img{display:block;max-width:100%;}
+section{position:relative;z-index:2;}
+
+/* ---------- custom cursor ---------- */
+#cursor{position:fixed;width:22px;height:22px;border:1px solid var(--blue);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s,border-color .2s;mix-blend-mode:difference;}
+#cursor.grow{width:52px;height:52px;background:rgba(139,92,246,.25);border-color:var(--pink);}
+@media(hover:none){#cursor{display:none;} body{cursor:auto;}}
+
+/* ---------- preloader ---------- */
+#preloader{position:fixed;inset:0;background:#050508;z-index:10000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .8s ease, visibility .8s;}
+#preloader.hide{opacity:0;visibility:hidden;}
+.pl-logo{font-size:15px;letter-spacing:.5em;color:var(--dim);font-family:'Rajdhani',sans-serif;font-weight:700;}
+.pl-bar{width:220px;height:2px;background:rgba(255,255,255,.08);position:relative;overflow:hidden;border-radius:2px;}
+.pl-bar::after{content:'';position:absolute;left:-40%;top:0;height:100%;width:40%;background:var(--grad);animation:plmove 1.1s ease-in-out infinite;}
+@keyframes plmove{0%{left:-40%;}100%{left:100%;}}
+
+/* ---------- scroll progress ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);z-index:9998;width:0%;box-shadow:0 0 12px var(--blue);}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:20px 5%;backdrop-filter:blur(14px);background:rgba(7,7,13,.35);border-bottom:1px solid transparent;transition:border-color .4s,background .4s;}
+nav.scrolled{border-color:var(--border);background:rgba(7,7,13,.75);}
+.logo{font-family:'Orbitron',sans-serif;font-weight:900;font-size:19px;letter-spacing:.06em;background:linear-gradient(90deg,#fff,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.logo span{color:var(--pink);-webkit-text-fill-color:var(--pink);}
+.nav-links{display:flex;gap:34px;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:.05em;font-size:15px;}
+.nav-links a{color:var(--dim);transition:color .3s;position:relative;}
+.nav-links a:hover{color:#fff;}
+.nav-cta{padding:10px 22px;border-radius:30px;background:var(--grad);font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.05em;font-size:14px;color:#050508;box-shadow:0 0 20px rgba(139,92,246,.4);white-space:nowrap;}
+.burger{display:none;font-size:24px;background:none;border:none;color:#fff;z-index:600;cursor:pointer;padding:4px 8px;}
+@media(max-width:860px){
+  .nav-links{
+    position:fixed;top:0;right:0;height:100vh;width:min(78vw,320px);
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+    gap:26px;padding:40px 36px;
+    background:rgba(9,9,16,.97);backdrop-filter:blur(18px);
+    border-left:1px solid var(--border);
+    transform:translateX(100%);transition:transform .45s cubic-bezier(.22,1,.36,1);
+    z-index:550;font-size:19px;
+  }
+  .nav-links.open{transform:translateX(0);}
+  .nav-links a{width:100%;padding:6px 0;}
+  .burger{display:block;}
+  .nav-cta{padding:9px 16px;font-size:12.5px;}
+  .logo{font-size:16px;}
+}
+.nav-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:540;opacity:0;pointer-events:none;transition:opacity .4s;}
+.nav-overlay.show{opacity:1;pointer-events:auto;}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 32px;border-radius:40px;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.06em;font-size:15px;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);transition:transform .3s,box-shadow .3s,background .3s;}
+.btn-primary{background:var(--grad);color:#050508;box-shadow:0 0 25px rgba(139,92,246,.45);}
+.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 40px rgba(34,211,238,.6);}
+.btn-ghost{background:var(--panel);color:#fff;}
+.btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-3px);}
+
+/* ---------- hero ---------- */
+#hero{height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+#hero-canvas{position:absolute;inset:0;z-index:1;}
+.hero-vignette{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at center, transparent 30%, var(--bg) 92%);pointer-events:none;}
+.ps-layer{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
+.ps-float{position:absolute;font-weight:900;line-height:1;transform:translate(-50%,-50%);will-change:transform,opacity,filter;}
+@keyframes psDrift{
+  0%{transform:translate(-50%,-50%) translateY(0) rotate(0deg);}
+  50%{transform:translate(-50%,-50%) translateY(calc(var(--drift) * -1)) rotate(10deg);}
+  100%{transform:translate(-50%,-50%) translateY(0) rotate(0deg);}
+}
+@keyframes psGlow{
+  0%,100%{opacity:.12; filter:drop-shadow(0 0 2px currentColor) drop-shadow(0 0 4px currentColor);}
+  50%{opacity:1; filter:drop-shadow(0 0 14px currentColor) drop-shadow(0 0 34px currentColor) drop-shadow(0 0 60px currentColor);}
+}
+.hero-inner{position:relative;z-index:3;text-align:center;padding:0 20px;}
+.hero-inner .eyebrow{display:block;margin-bottom:18px;}
+.hero-title{font-size:clamp(42px,10vw,110px);font-weight:900;line-height:.95;letter-spacing:.02em;background:linear-gradient(180deg,#fff 30%,var(--blue) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 60px rgba(139,92,246,.35);}
+.hero-title .accent{color:var(--pink);-webkit-text-fill-color:var(--pink);filter:drop-shadow(0 0 18px rgba(255,63,164,.7));}
+.hero-sub{font-family:'Rajdhani',sans-serif;font-size:20px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin:22px 0 40px;}
+.hero-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;}
+.scroll-cue{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--dim);font-family:'Rajdhani',sans-serif;letter-spacing:.2em;font-size:11px;}
+.scroll-cue .arrow{width:26px;height:16px;background:#ffd400;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 0 10px rgba(255,212,0,.85));animation:arrowBounce 1.4s ease-in-out infinite;}
+@keyframes arrowBounce{0%,100%{transform:translateY(0);opacity:.5;}50%{transform:translateY(10px);opacity:1;}}
+
+/* ---------- reveal utility ---------- */
+.reveal{opacity:0;transform:translateY(60px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-scale{opacity:0;transform:scale(.85);transition:opacity .9s ease,transform .9s cubic-bezier(.22,1,.36,1);}
+.reveal-scale.in{opacity:1;transform:scale(1);}
+.stagger .reveal:nth-child(1){transition-delay:.05s;}
+.stagger .reveal:nth-child(2){transition-delay:.15s;}
+.stagger .reveal:nth-child(3){transition-delay:.25s;}
+.stagger .reveal:nth-child(4){transition-delay:.35s;}
+.stagger .reveal:nth-child(5){transition-delay:.45s;}
+.stagger .reveal:nth-child(6){transition-delay:.55s;}
+.stagger .reveal:nth-child(7){transition-delay:.65s;}
+.stagger .reveal:nth-child(8){transition-delay:.75s;}
+
+/* ---------- section shell ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding:140px 6%;}
+.head{text-align:center;max-width:640px;margin:0 auto 64px;}
+.head h2{font-size:clamp(30px,4.5vw,52px);margin:14px 0 16px;}
+.head p{color:var(--dim);font-size:16px;line-height:1.7;}
+.bg-glow{position:absolute;width:600px;height:600px;border-radius:50%;filter:blur(160px);opacity:.18;pointer-events:none;z-index:0;}
+
+/* ---------- about ---------- */
+#about{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;}
+.about-anim-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.about-games-img{position:absolute;right:5%;top:auto;bottom:3%;width:min(24vw,240px);opacity:.55;animation:gamesFloat 7s ease-in-out infinite;}
+@keyframes gamesFloat{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-22px) rotate(2deg);}}
+.about-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+.about-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:28px 22px;transition:transform .4s,border-color .4s,background .4s;}
+.about-card:hover{transform:translateY(-8px);border-color:var(--blue);background:rgba(34,211,238,.06);}
+.about-card .ic{font-size:26px;margin-bottom:14px;}
+.about-card h4{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;margin-bottom:6px;letter-spacing:.03em;}
+.about-card p{font-size:13.5px;color:var(--dim);line-height:1.5;}
+@media(max-width:900px){.about-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ---------- services ---------- */
+.services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.svc-card{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--border);background:var(--panel);padding:2px;transform-style:preserve-3d;transition:transform .15s ease;}
+.svc-inner{position:relative;background:linear-gradient(160deg,#101018,#0a0a11);border-radius:20px;padding:30px 24px 26px;height:100%;min-height:230px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;}
+.svc-inner::before{content:'';position:absolute;inset:0;z-index:0;background-repeat:no-repeat;transition:transform .6s ease;}
+.svc-card:hover .svc-inner::before{transform:scale(1.08);}
+.svc-inner > *{position:relative;z-index:1;}
+.svc-card::before{content:'';position:absolute;inset:0;border-radius:22px;padding:1.5px;background:var(--grad);opacity:0;transition:opacity .4s;-webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:2;}
+.svc-card:hover::before{opacity:1;}
+.svc-card .glow{position:absolute;width:140px;height:140px;background:var(--blue);filter:blur(70px);opacity:0;top:-40px;right:-40px;transition:opacity .4s;z-index:1;}
+.svc-card:hover .glow{opacity:.35;}
+.svc-emoji{font-size:34px;margin-bottom:18px;display:block;filter:drop-shadow(0 0 10px rgba(0,0,0,.6));}
+.svc-inner h3{font-size:19px;margin-bottom:10px;letter-spacing:.02em;}
+.svc-inner p{font-size:14px;color:var(--dim);line-height:1.6;}
+
+/* per-card themed backgrounds, matched to title */
+.svc-pc .svc-inner::before{
+  background-image:
+    linear-gradient(200deg, rgba(8,8,14,.55) 10%, rgba(8,8,14,.94) 85%),
+    repeating-linear-gradient(0deg, rgba(139,92,246,.35) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, rgba(139,92,246,.35) 0 1px, transparent 1px 24px),
+    radial-gradient(circle at 78% 18%, rgba(139,92,246,.55), transparent 55%);
+}
+.svc-pc .glow{background:var(--violet);}
+.svc-ps4 .svc-inner::before{
+  background-image:
+    linear-gradient(200deg, rgba(6,10,18,.55) 10%, rgba(6,10,18,.95) 85%),
+    repeating-linear-gradient(45deg, rgba(58,160,255,.28) 0 2px, transparent 2px 20px),
+    radial-gradient(circle at 82% 20%, rgba(58,160,255,.55), transparent 55%);
+}
+.svc-ps4 .glow{background:#3aa0ff;}
+.svc-ps5 .svc-inner::before{
+  background-image:
+    linear-gradient(200deg, rgba(10,10,16,.55) 10%, rgba(10,10,16,.95) 85%),
+    radial-gradient(circle at 18% 14%, rgba(255,255,255,.3), transparent 42%),
+    radial-gradient(circle at 85% 78%, rgba(34,211,238,.5), transparent 55%);
+}
+.svc-ps5 .glow{background:#e8f6ff;}
+.svc-race .svc-inner::before{
+  background-image:
+    linear-gradient(200deg, rgba(14,6,10,.55) 10%, rgba(14,6,10,.95) 85%),
+    repeating-linear-gradient(45deg, rgba(255,63,164,.3) 0 14px, transparent 14px 28px),
+    radial-gradient(circle at 80% 22%, rgba(255,63,164,.55), transparent 55%);
+}
+.svc-race .glow{background:var(--pink);}
+
+@media(max-width:900px){.services-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ---------- pricing ---------- */
+#pricing{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;}
+.price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+.price-card{background:rgba(255,255,255,.035);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:22px;padding:30px 24px;position:relative;overflow:hidden;transition:transform .4s,box-shadow .4s;}
+.price-card:hover{transform:translateY(-10px);box-shadow:0 20px 60px rgba(139,92,246,.25);border-color:var(--violet);}
+.price-card .tag{position:absolute;top:18px;right:18px;font-size:22px;}
+.price-card h3{font-size:19px;margin-bottom:4px;}
+.price-card .unit{font-size:12px;color:var(--dim);font-family:'Rajdhani',sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px;display:block;}
+.price-row{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-top:1px dashed var(--border);font-family:'Rajdhani',sans-serif;}
+.price-row:first-of-type{border-top:none;}
+.price-row .dur{color:var(--dim);font-size:14.5px;font-weight:600;}
+.price-row .amt{font-size:19px;font-weight:700;color:var(--green);}
+@media(max-width:900px){.price-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ---------- booking ---------- */
+.booking-shell{display:grid;grid-template-columns:1fr 1fr;gap:40px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:26px;padding:44px;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;}
+.field input,.field select,.field textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:13px 14px;color:#fff;font-family:'Sora',sans-serif;font-size:14.5px;outline:none;transition:border-color .3s,background .3s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:rgba(34,211,238,.06);}
+.field select option{background:#0c0c16;}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px;}
+.slot{text-align:center;padding:10px 4px;border-radius:8px;border:1px solid var(--border);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .25s;background:rgba(255,255,255,.02);}
+.slot:hover{border-color:var(--blue);}
+.slot.selected{background:var(--grad);color:#050508;border-color:transparent;}
+.slot.booked{opacity:.3;cursor:not-allowed;text-decoration:line-through;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.booking-summary{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:18px;padding:26px;height:fit-content;position:sticky;top:110px;}
+.booking-summary h4{font-size:16px;margin-bottom:16px;font-family:'Rajdhani',sans-serif;letter-spacing:.05em;}
+.sum-line{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);padding:8px 0;border-bottom:1px dashed var(--border);}
+.sum-total{display:flex;justify-content:space-between;padding-top:16px;font-family:'Orbitron',sans-serif;font-size:18px;color:var(--green);}
+@media(max-width:900px){.booking-shell{grid-template-columns:1fr;}.row2,.slots{grid-template-columns:repeat(2,1fr);}}
+
+/* ---------- payment ---------- */
+.pay-methods{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0 26px;}
+.pm{padding:12px 18px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.03);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.04em;cursor:pointer;transition:all .3s;}
+.pm.active{border-color:var(--green);background:rgba(0,255,178,.08);color:var(--green);}
+
+/* ---------- testimonials ---------- */
+#testimonials{border-top:1px solid var(--border);}
+.tstrack-wrap{overflow:hidden;position:relative;padding:18px 0 24px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+.tstrack{display:flex;gap:22px;width:max-content;animation:scrollx 32s linear infinite;}
+.tstrack:hover{animation-play-state:paused;}
+@keyframes scrollx{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.tcard{width:330px;flex:0 0 auto;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:26px;transition:transform .4s,border-color .4s;}
+.tcard:hover{transform:translateY(-6px) scale(1.02);border-color:var(--pink);}
+.tcard .who{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.tcard img{width:46px;height:46px;border-radius:50%;border:2px solid var(--blue);}
+.tcard .stars{color:var(--green);font-size:13px;margin-bottom:8px;letter-spacing:2px;}
+.tcard p{font-size:14px;color:var(--dim);line-height:1.6;}
+.tcard .name{font-weight:700;font-size:14.5px;font-family:'Rajdhani',sans-serif;}
+.tcard .role{font-size:12px;color:var(--dim);}
+
+/* ---------- gallery ---------- */
+#gallery{border-top:1px solid var(--border);}
+.masonry{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.gal-item{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);cursor:zoom-in;aspect-ratio:4/3;background:var(--panel);}
+.gal-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease, filter .5s;filter:saturate(.9);}
+.gal-item:hover img{transform:scale(1.06);filter:saturate(1.2) brightness(1.05);}
+.gal-item .cap{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;letter-spacing:.04em;background:linear-gradient(0deg,rgba(3,3,6,.85),transparent);color:#fff;}
+@media(max-width:760px){.masonry{grid-template-columns:repeat(2,1fr);gap:12px;}}
+@media(max-width:460px){.masonry{grid-template-columns:1fr;}}
+#lightbox{position:fixed;inset:0;background:rgba(3,3,6,.92);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:9000;padding:5%;}
+#lightbox.show{display:flex;}
+#lightbox img{max-width:90%;max-height:85vh;border-radius:14px;box-shadow:0 0 80px rgba(139,92,246,.4);}
+#lightbox-close{position:absolute;top:30px;right:5%;font-size:32px;color:#fff;cursor:pointer;}
+
+/* ---------- map ---------- */
+#location{border-top:1px solid var(--border);}
+.map-shell{border-radius:26px;overflow:hidden;border:1px solid var(--border);position:relative;background:var(--panel);}
+.map-shell iframe{width:100%;height:420px;border:0;filter:grayscale(.3) invert(.92) contrast(.85);}
+.map-actions{display:flex;gap:14px;padding:22px;flex-wrap:wrap;}
+
+/* ---------- contact ---------- */
+#contact{background:var(--bg2);border-top:1px solid var(--border);overflow:hidden;}
+.contact-anim-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.phone2-swing{position:absolute;top:6%;right:12%;width:min(24vw,240px);transform-origin:15% 8%;opacity:.6;animation:phone2Swing 4.2s ease-in-out infinite;}
+@keyframes phone2Swing{
+  0%,100%{transform:rotate(0deg);}
+  25%{transform:rotate(5deg);}
+  75%{transform:rotate(-5deg);}
+}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;}
+.contact-info .ci{display:flex;gap:16px;align-items:flex-start;margin-bottom:26px;}
+.contact-info .ic-badge{width:42px;height:42px;border-radius:50%;background:var(--panel);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--blue);}
+.contact-info h4{font-size:15px;font-family:'Rajdhani',sans-serif;letter-spacing:.04em;margin-bottom:4px;}
+.contact-info p{font-size:14px;color:var(--dim);}
+.social-row{display:flex;gap:12px;margin-top:8px;}
+.social-row a{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;transition:.3s;color:var(--text);}
+.social-row a svg{width:18px;height:18px;}
+.social-row a:hover{background:var(--grad);color:#050508;border-color:transparent;transform:translateY(-3px);}
+@media(max-width:900px){.contact-grid{grid-template-columns:1fr;}}
+
+/* ---------- social ---------- */
+#social{border-top:1px solid var(--border);}
+#social .social-row a{width:52px;height:52px;}
+#social .social-row a svg{width:22px;height:22px;}
+
+/* ---------- footer ---------- */
+footer{padding:60px 6% 30px;text-align:center;border-top:1px solid var(--border);}
+.foot-links{display:flex;justify-content:center;gap:28px;margin:22px 0;flex-wrap:wrap;font-family:'Rajdhani',sans-serif;font-weight:600;color:var(--dim);font-size:14px;}
+.foot-links a:hover{color:#fff;}
+.foot-bottom{color:var(--dim);font-size:12.5px;margin-top:18px;}
+
+/* ---------- modal ---------- */
+.modal-overlay{position:fixed;inset:0;background:rgba(3,3,6,.85);backdrop-filter:blur(8px);z-index:9500;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:#0c0c16;border:1px solid var(--border);border-radius:22px;padding:44px;max-width:420px;text-align:center;transform:scale(.8);opacity:0;transition:transform .4s cubic-bezier(.22,1.5,.36,1),opacity .4s;}
+.modal-overlay.show .modal-box{transform:scale(1);opacity:1;}
+.checkmark{width:74px;height:74px;border-radius:50%;background:rgba(0,255,178,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 22px;font-size:34px;color:var(--green);border:2px solid var(--green);}
+.modal-box h3{margin-bottom:10px;}
+.modal-box p{color:var(--dim);font-size:14px;margin-bottom:24px;line-height:1.6;}
+.booking-id{font-family:'Orbitron',sans-serif;color:var(--blue);letter-spacing:.1em;}
+
+@media(max-width:900px){
+  .booking-summary{position:static;}
+}
+
+@media(max-width:640px){
+  .wrap{padding:90px 6% 80px;}
+  .head{margin-bottom:44px;}
+  .about-grid,.services-grid,.price-grid{grid-template-columns:1fr;}
+  .hero-title{letter-spacing:0;}
+  .hero-btns{flex-direction:column;width:100%;max-width:280px;margin:0 auto;}
+  .hero-btns .btn{width:100%;justify-content:center;}
+  .booking-shell{padding:26px 20px;border-radius:20px;}
+  .row2{grid-template-columns:1fr;gap:0;}
+  .slots{grid-template-columns:repeat(2,1fr);}
+  .masonry{columns:2 160px;column-gap:12px;}
+  .masonry img{margin-bottom:12px;}
+  .tcard{width:78vw;}
+  .map-shell iframe{height:280px;}
+  .contact-info .ci{margin-bottom:20px;}
+  .pay-methods{gap:10px;}
+  .pm{padding:10px 14px;font-size:12.5px;}
+  .modal-box{padding:32px 26px;}
+  .foot-links{gap:16px 22px;font-size:13px;}
+}
+
+@media(max-width:420px){
+  .hero-sub{font-size:15px;letter-spacing:.1em;}
+  .logo{font-size:15px;}
+  .price-card,.about-card{padding:22px 18px;}
+  .svc-inner{padding:24px 18px 22px;}
+  .slots{grid-template-columns:repeat(2,1fr);}
+  .booking-shell{padding:22px 16px;}
+}
+
+@media(max-width:640px) and (min-width:1px){
+  #cursor{display:none;}
+}
+
+/* ---------- back to top ---------- */
+#backToTop{
+  position:fixed;
+  right:26px;
+  bottom:26px;
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  border:1px solid var(--border);
+  background:var(--grad);
+  color:#050508;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:800;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(16px) scale(.85);
+  transition:opacity .35s ease, transform .35s ease, box-shadow .35s ease, visibility .35s;
+  box-shadow:0 0 18px rgba(139,92,246,.55), 0 0 34px rgba(34,211,238,.35);
+  animation:backToTopPulse 2.4s ease-in-out infinite;
+}
+#backToTop.show{opacity:1;visibility:visible;transform:translateY(0) scale(1);}
+#backToTop:hover{box-shadow:0 0 26px rgba(139,92,246,.85), 0 0 50px rgba(34,211,238,.55);transform:translateY(-4px) scale(1.05);}
+#backToTop svg{width:22px;height:22px;}
+@keyframes backToTopPulse{
+  0%,100%{box-shadow:0 0 18px rgba(139,92,246,.55), 0 0 34px rgba(34,211,238,.35);}
+  50%{box-shadow:0 0 26px rgba(139,92,246,.85), 0 0 46px rgba(34,211,238,.55);}
+}
+@media(max-width:640px){
+  #backToTop{right:16px;bottom:16px;width:46px;height:46px;}
+  #backToTop svg{width:19px;height:19px;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="progress"></div>
+
+<div id="preloader">
+  <div class="pl-logo">JOYSTICK JUNCTION</div>
+  <div class="pl-bar"></div>
+</div>
+
+<div id="lightbox"><span id="lightbox-close">✕</span><img id="lightbox-img" src="" alt=""></div>
+
+<div class="modal-overlay" id="bookModal">
+  <div class="modal-box">
+    <div class="checkmark">✓</div>
+    <h3>Slot Reserved!</h3>
+    <p>Your booking is confirmed. Show this ID at the counter or check your email for details.</p>
+    <p class="booking-id" id="bookingId">JJ-000000</p>
+    <button class="btn btn-primary" onclick="closeModal('bookModal')">Done</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="payModal">
+  <div class="modal-box">
+    <div class="checkmark">✓</div>
+    <h3>Payment Successful</h3>
+    <p>₹<span id="paidAmt">0</span> paid via <span id="paidMethod">UPI</span>. A confirmation has been sent to your email.</p>
+    <p class="booking-id" id="payId">TXN-000000</p>
+    <button class="btn btn-primary" onclick="closeModal('payModal')">Great, thanks!</button>
+  </div>
+</div>
+
+<nav id="nav">
+  <div class="logo">JOYSTICK<span>.</span>JUNCTION</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#about">About</a>
+    <a href="#services">Setups</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#booking">Book</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a href="#booking" class="nav-cta">Book Now</a>
+  <button class="burger" id="burgerBtn">☰</button>
+</nav>
+<div class="nav-overlay" id="navOverlay"></div>
+
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div id="psLayer" class="ps-layer"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-inner">
+    <span class="eyebrow">Raipur's Premium Gaming Lounge</span>
+    <h1 class="hero-title">JOYSTICK<br><span class="accent">JUNCTION</span></h1>
+    <p class="hero-sub">Ultimate Gaming Experience</p>
+    <div class="hero-btns">
+      <a href="#booking" class="btn btn-primary">Book Now</a>
+      <a href="#pricing" class="btn btn-ghost">View Pricing</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>SCROLL</span><div class="arrow"></div></div>
+</section>
+
+<section id="about">
+  <div class="about-anim-layer" id="aboutAnimLayer"></div>
+  <div class="wrap" style="position:relative;z-index:1;">
+    <div class="head reveal">
+      <span class="eyebrow">The Junction</span>
+      <h2>Built for players, by players</h2>
+      <p>Every rig, seat and cable in this lounge is chosen for one thing — keeping you in the game, uninterrupted.</p>
+    </div>
+    <div class="about-grid stagger">
+      <div class="about-card reveal"><div class="ic">🖥️</div><h4>High-End Gaming PCs</h4><p>RTX-powered rigs tuned for 240Hz, zero-compromise frame rates.</p></div>
+      <div class="about-card reveal"><div class="ic">🎮</div><h4>PS4 &amp; PS5 Pods</h4><p>Private consoles with 4K displays and the latest title library.</p></div>
+      <div class="about-card reveal"><div class="ic">🏎️</div><h4>Racing Sim</h4><p>Force-feedback wheel, hydraulic seat, triple-monitor immersion.</p></div>
+      <div class="about-card reveal"><div class="ic">💡</div><h4>Full RGB Ambience</h4><p>Reactive lighting synced to your session, zone by zone.</p></div>
+      <div class="about-card reveal"><div class="ic">🛋️</div><h4>Pro Ergonomic Seating</h4><p>Racing-style rigs built for marathon sessions, no fatigue.</p></div>
+      <div class="about-card reveal"><div class="ic">⚡</div><h4>1 Gbps Fibre</h4><p>Dedicated low-ping lines — ranked play, zero excuses.</p></div>
+      <div class="about-card reveal"><div class="ic">❄️</div><h4>Climate Controlled</h4><p>Fully air-conditioned floor, all year, all night.</p></div>
+      <div class="about-card reveal"><div class="ic">🎧</div><h4>Studio Audio</h4><p>Open-back headsets for footsteps you can actually hear.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Choose Your Rig</span>
+      <h2>Gaming Services</h2>
+      <p>Four battle stations, one lounge. Pick your platform and jump in.</p>
+    </div>
+    <div class="services-grid stagger">
+      <div class="svc-card svc-pc reveal" data-tilt><div class="glow"></div><div class="svc-inner"><span class="svc-emoji">🖥️</span><h3>Gaming PCs</h3><p>RTX 4070+ rigs, 240Hz panels, mechanical keyboards, ranked-ready.</p></div></div>
+      <div class="svc-card svc-ps4 reveal" data-tilt><div class="glow"></div><div class="svc-inner"><span class="svc-emoji">🎮</span><h3>PlayStation 4</h3><p>Classic console pods with a deep back-catalogue of favourites.</p></div></div>
+      <div class="svc-card svc-ps5 reveal" data-tilt><div class="glow"></div><div class="svc-inner"><span class="svc-emoji">🕹️</span><h3>PlayStation 5</h3><p>Next-gen haptics, 4K HDR, and the newest exclusives on tap.</p></div></div>
+      <div class="svc-card svc-race reveal" data-tilt><div class="glow"></div><div class="svc-inner"><span class="svc-emoji">🏎️</span><h3>Racing Sim</h3><p>Full motion rig with wheel force-feedback and triple screens.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap" style="position:relative;z-index:1;">
+    <div class="head reveal">
+      <span class="eyebrow">Simple, Hourly</span>
+      <h2>Pricing</h2>
+      <p>No memberships, no hidden fees — pay only for the hours you play.</p>
+    </div>
+    <div class="price-grid stagger" id="priceGrid"></div>
+  </div>
+</section>
+
+<section id="booking">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Reserve Your Seat</span>
+      <h2>Slot Booking</h2>
+      <p>Pick a device, a date and a slot — we'll hold your seat.</p>
+    </div>
+    <div class="booking-shell reveal">
+      <div>
+        <div class="row2">
+          <div class="field">
+            <label>Select Game / Platform</label>
+            <select id="bkGame">
+              <option value="Gaming PC">Gaming PC</option>
+              <option value="PS4">PlayStation 4</option>
+              <option value="PS5">PlayStation 5</option>
+              <option value="Racing Sim">Racing Sim</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Number of Players</label>
+            <select id="bkPlayers">
+              <option>1</option><option>2</option><option>3</option><option>4</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Select Date</label>
+            <input type="date" id="bkDate">
+          </div>
+          <div class="field">
+            <label>Duration</label>
+            <select id="bkDuration">
+              <option value="1">1 Hour</option>
+              <option value="2">2 Hours</option>
+              <option value="3">3 Hours</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Select Time Slot</label>
+          <div class="slots" id="slotGrid"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Name</label><input type="text" id="bkName" placeholder="Your name"></div>
+          <div class="field"><label>Phone Number</label><input type="tel" id="bkPhone" placeholder="+91 00000 00000"></div>
+        </div>
+        <div class="field"><label>Email</label><input type="email" id="bkEmail" placeholder="you@example.com"></div>
+        <div class="field"><label>Special Notes</label><textarea rows="3" id="bkNotes" placeholder="Anything we should know?"></textarea></div>
+      </div>
+      <div class="booking-summary">
+        <h4>Booking Summary</h4>
+        <div class="sum-line"><span>Device</span><span id="sGame">Gaming PC</span></div>
+        <div class="sum-line"><span>Date</span><span id="sDate">—</span></div>
+        <div class="sum-line"><span>Slot</span><span id="sSlot">—</span></div>
+        <div class="sum-line"><span>Duration</span><span id="sDur">1 Hour</span></div>
+        <div class="sum-line"><span>Players</span><span id="sPlayers">1</span></div>
+        <div class="sum-total"><span>Total</span><span>₹<span id="sTotal">0</span></span></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:22px;" onclick="confirmBooking()">Confirm Booking</button>
+
+        <div style="margin-top:34px;padding-top:26px;border-top:1px solid var(--border);">
+          <h4>Payment</h4>
+          <div class="pay-methods" id="payMethods">
+            <div class="pm active" data-m="UPI">UPI</div>
+            <div class="pm" data-m="Card">Card</div>
+            <div class="pm" data-m="Net Banking">Net Banking</div>
+            <div class="pm" data-m="Wallet">Wallet</div>
+          </div>
+          <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="payNow()">Pay ₹<span id="payBtnAmt">0</span> via Razorpay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="wrap" style="padding-left:0;padding-right:0;">
+    <div class="head reveal">
+      <span class="eyebrow">Player Feedback</span>
+      <h2>Testimonials</h2>
+    </div>
+    <div class="tstrack-wrap">
+      <div class="tstrack" id="tsTrack"></div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Inside The Junction</span>
+      <h2>Gallery</h2>
+    </div>
+    <div class="masonry" id="galleryGrid"></div>
+  </div>
+</section>
+
+<section id="location">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Find Us</span>
+      <h2>Our Location</h2>
+    </div>
+    <div class="map-shell reveal">
+      <iframe loading="lazy" src="https://maps.google.com/maps?q=gaming%20cafe%20raipur&t=&z=14&ie=UTF8&iwloc=&output=embed"></iframe>
+      <div class="map-actions">
+        <a class="btn btn-primary" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Joystick+Junction+Gaming+Cafe">Open in Google Maps</a>
+        <a class="btn btn-ghost" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Joystick+Junction+Gaming+Cafe">Get Directions</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-anim-layer" id="contactAnimLayer"></div>
+  <div class="wrap" style="position:relative;z-index:1;">
+    <div class="head reveal">
+      <span class="eyebrow">Say Hello</span>
+      <h2>Contact Us</h2>
+    </div>
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="field"><label>Name</label><input type="text" placeholder="Your name"></div>
+        <div class="row2">
+          <div class="field"><label>Email</label><input type="email" placeholder="you@example.com"></div>
+          <div class="field"><label>Phone</label><input type="tel" placeholder="+91 00000 00000"></div>
+        </div>
+        <div class="field"><label>Message</label><textarea rows="4" placeholder="How can we help?"></textarea></div>
+        <button class="btn btn-primary" onclick="event.preventDefault();alert('Message sent! We will get back to you shortly.')">Send Message</button>
+      </div>
+      <div class="contact-info reveal">
+        <div class="ci"><div class="ic-badge">📞</div><div><h4>Call Us</h4><p>+91 98765 43210</p></div></div>
+        <div class="ci"><div class="ic-badge">💬</div><div><h4>WhatsApp</h4><p>+91 98765 43210</p></div></div>
+        <div class="ci"><div class="ic-badge">✉️</div><div><h4>Email</h4><p>play@joystickjunction.in</p></div></div>
+        <div class="ci"><div class="ic-badge">📍</div><div><h4>Address</h4><p>2nd Floor, VIP Chowk Road, Raipur, Chhattisgarh 492001</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="social">
+  <div class="wrap" style="padding:80px 6%;">
+    <div class="head reveal" style="margin-bottom:34px;">
+      <span class="eyebrow">Stay Connected</span>
+      <h2>Follow The Junction</h2>
+      <p>Match highlights, event drops and lounge updates — right on our socials.</p>
+    </div>
+    <div class="social-row reveal" style="justify-content:center;">
+      <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg></a>
+      <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 3h-2.2C9.9 3 8.3 4.66 8.3 7.06V9.6H6v3.4h2.3V21h3.55v-8h2.5l.45-3.4h-2.95V7.4c0-.78.42-1.22 1.22-1.22H14.5V3z"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<button id="backToTop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+</button>
+
+<footer>
+  <div class="logo">JOYSTICK<span>.</span>JUNCTION</div>
+  <div class="foot-links">
+    <a href="#about">About</a><a href="#services">Setups</a><a href="#pricing">Pricing</a><a href="#booking">Book</a><a href="#contact">Contact</a>
+  </div>
+  <p style="color:var(--dim);font-size:13px;font-family:'Rajdhani',sans-serif;">Open Daily · 10:00 AM – 2:00 AM</p>
+  <p class="foot-bottom">© 2026 Joystick Junction. All rights reserved.</p>
+</footer>
+
+<script>
+/* ===================== CONFIG ===================== */
+const PRICING = {
+  "Gaming PC": {icon:"🖥️", rows:[["1 Hour",80],["2 Hours",150],["3 Hours",210]]},
+  "PS4": {icon:"🎮", rows:[["1 Hour",100],["2 Hours",180],["3 Hours",250]]},
+  "PS5": {icon:"🕹️", rows:[["1 Hour",150],["2 Hours",280],["3 Hours",400]]},
+  "Racing Sim": {icon:"🏎️", rows:[["15 Minutes",120],["30 Minutes",200],["1 Hour",350]]}
+};
+const HOURLY_RATE = { "Gaming PC":80, "PS4":100, "PS5":150, "Racing Sim":350 };
+const TIME_SLOTS = ["10:00 AM","12:00 PM","2:00 PM","4:00 PM","6:00 PM","8:00 PM","10:00 PM","12:00 AM"];
+const BOOKED_DEMO = []; // no slots pre-booked — all open by default
+
+/* ===================== PRELOADER ===================== */
+function hidePreloader(){
+  const p = document.getElementById("preloader");
+  if(p) p.classList.add("hide");
+}
+window.addEventListener("load", () => setTimeout(hidePreloader, 600));
+setTimeout(hidePreloader, 3500); // safety net for slow/mobile connections
+
+/* ===================== CURSOR ===================== */
+const cursor = document.getElementById("cursor");
+window.addEventListener("mousemove", e => {
+  cursor.style.left = e.clientX + "px";
+  cursor.style.top = e.clientY + "px";
+});
+document.querySelectorAll("a, button, .slot, .pm, input, select, textarea, [data-tilt]").forEach(el=>{
+  el.addEventListener("mouseenter",()=>cursor.classList.add("grow"));
+  el.addEventListener("mouseleave",()=>cursor.classList.remove("grow"));
+});
+
+/* ===================== SCROLL PROGRESS + NAV ===================== */
+const progress = document.getElementById("progress");
+const navEl = document.getElementById("nav");
+const backToTop = document.getElementById("backToTop");
+window.addEventListener("scroll", () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  progress.style.width = pct + "%";
+  navEl.classList.toggle("scrolled", h.scrollTop > 40);
+  backToTop.classList.toggle("show", h.scrollTop > 500);
+});
+backToTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* ===================== MOBILE NAV ===================== */
+const burgerBtn = document.getElementById("burgerBtn");
+const navLinks = document.getElementById("navLinks");
+const navOverlay = document.getElementById("navOverlay");
+function toggleNav(open){
+  const willOpen = open !== undefined ? open : !navLinks.classList.contains("open");
+  navLinks.classList.toggle("open", willOpen);
+  navOverlay.classList.toggle("show", willOpen);
+  burgerBtn.textContent = willOpen ? "✕" : "☰";
+  document.body.style.overflow = willOpen ? "hidden" : "";
+}
+burgerBtn.addEventListener("click", ()=>toggleNav());
+navOverlay.addEventListener("click", ()=>toggleNav(false));
+navLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click", ()=>toggleNav(false)));
+
+/* ===================== REVEAL ON SCROLL ===================== */
+if("IntersectionObserver" in window){
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("in"); } });
+  },{threshold:.15});
+  document.querySelectorAll(".reveal, .reveal-scale").forEach(el=>io.observe(el));
+}else{
+  document.querySelectorAll(".reveal, .reveal-scale").forEach(el=>el.classList.add("in"));
+}
+// safety net: if anything stays hidden for too long (slow devices, missed triggers), reveal it anyway
+setTimeout(()=>{ document.querySelectorAll(".reveal, .reveal-scale").forEach(el=>el.classList.add("in")); }, 4000);
+
+/* ===================== HERO THREE.JS SCENE ===================== */
+(function(){
+ try{
+  if(typeof THREE === "undefined"){ console.warn("Three.js failed to load — skipping hero 3D scene."); return; }
+  const canvas = document.getElementById("hero-canvas");
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0,1.2,7);
+
+  function resize(){
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  // drifting starfield — layered depth particles
+  const layers = [];
+  [
+    {count:500, spread:34, size:0.028, color:0x8b5cf6, speed:0.0004},
+    {count:260, spread:24, size:0.045, color:0x22d3ee, speed:0.0009},
+    {count:120, spread:16, size:0.07,  color:0xff3fa4, speed:0.0015}
+  ].forEach(cfg=>{
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(cfg.count*3);
+    for(let i=0;i<cfg.count;i++){
+      pos[i*3]   = (Math.random()-0.5)*cfg.spread;
+      pos[i*3+1] = (Math.random()-0.5)*cfg.spread*0.7;
+      pos[i*3+2] = (Math.random()-0.5)*cfg.spread;
+    }
+    geo.setAttribute("position", new THREE.BufferAttribute(pos,3));
+    const mat = new THREE.PointsMaterial({color:cfg.color, size:cfg.size, transparent:true, opacity:.75, sizeAttenuation:true});
+    const pts = new THREE.Points(geo, mat);
+    pts.userData.speed = cfg.speed;
+    scene.add(pts);
+    layers.push(pts);
+  });
+
+  // slow-pulsing energy rings orbiting behind the logo
+  const ringGroup = new THREE.Group();
+  for(let i=0;i<3;i++){
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(2.6 + i*0.5, 0.004, 8, 120),
+      new THREE.MeshBasicMaterial({color: [0x22d3ee,0xff3fa4,0x8b5cf6][i], transparent:true, opacity:.35})
+    );
+    ring.rotation.x = Math.PI/2.1 + i*0.15;
+    ring.userData.speed = 0.0008 + i*0.0006;
+    ringGroup.add(ring);
+  }
+  scene.add(ringGroup);
+
+  // neon grid floor, receding into the distance
+  const grid = new THREE.GridHelper(70, 70, 0x22d3ee, 0x14141f);
+  grid.position.y = -2.6;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.22;
+  scene.add(grid);
+
+  let mouseX=0, mouseY=0;
+  window.addEventListener("mousemove", e=>{
+    mouseX = (e.clientX/window.innerWidth - 0.5);
+    mouseY = (e.clientY/window.innerHeight - 0.5);
+  });
+
+  let scrollT = 0;
+  window.addEventListener("scroll", ()=>{
+    scrollT = Math.min(window.scrollY / window.innerHeight, 1);
+  });
+
+  const clock = new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    layers.forEach((pts,i)=>{
+      pts.rotation.y += pts.userData.speed;
+      pts.position.y = Math.sin(t*0.15 + i)*0.4;
+    });
+    ringGroup.rotation.z += 0.0012;
+    ringGroup.children.forEach(r=> r.rotation.z += r.userData.speed);
+
+    camera.position.x += (mouseX*1.4 - camera.position.x)*0.03;
+    camera.position.y += (1.2 - mouseY*1.4 - camera.position.y)*0.03;
+    camera.lookAt(0,0,0);
+
+    // scroll-driven zoom/rotate transition
+    camera.position.z = 7 - scrollT*3.5;
+    ringGroup.rotation.x = scrollT * 0.6;
+    grid.position.z = scrollT * 10;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+ }catch(err){
+   console.warn("Hero 3D scene failed to init:", err);
+   const c = document.getElementById("hero-canvas");
+   if(c) c.style.display = "none";
+ }
+})();
+
+/* ===================== PS BUTTONS FLOATING LAYER ===================== */
+(function(){
+ try{
+  const layer = document.getElementById("psLayer");
+  const glyphs = [
+    {ch:"▲", color:"#2ecc71"}, // triangle - green
+    {ch:"●", color:"#ff4d6d"}, // circle - pink/red
+    {ch:"✕", color:"#3aa0ff"}, // cross - blue
+    {ch:"■", color:"#b967ff"}  // square - purple
+  ];
+  const TOTAL = window.innerWidth < 640 ? 12 : 22;
+  for(let i=0;i<TOTAL;i++){
+    const g = glyphs[i % glyphs.length];
+    const el = document.createElement("span");
+    el.className = "ps-float";
+    el.textContent = g.ch;
+
+    const maxAdd = window.innerWidth < 640 ? 34 : 64;
+    const size = 14 + Math.random()*maxAdd;       // random size
+    const left = Math.random()*100;
+    const top = Math.random()*100;
+    const driftDur = 6 + Math.random()*10;
+    const glowDur = 2 + Math.random()*3.5;
+    const delay = Math.random()*6;
+    const drift = 18 + Math.random()*40;
+
+    el.style.left = left + "%";
+    el.style.top = top + "%";
+    el.style.fontSize = size + "px";
+    el.style.color = g.color;
+    el.style.setProperty("--drift", drift + "px");
+    el.style.animation = `psDrift ${driftDur}s ease-in-out ${delay}s infinite, psGlow ${glowDur}s ease-in-out ${delay*0.5}s infinite`;
+    layer.appendChild(el);
+  }
+ }catch(err){ console.warn("PS button layer failed:", err); }
+})();
+
+/* ===================== EMBEDDED PRODUCT IMAGES ===================== */
+/* Images from the original file were dropped to keep this build lightweight;
+   the layout gracefully degrades without them. */
+const IMG_GAMES_STACK = "";
+const IMG_PHONE2 = "";
+
+/* ===================== ABOUT SECTION — RETRO CONSOLE STACK ===================== */
+(function(){
+ try{
+  const layer = document.getElementById("aboutAnimLayer");
+  if(!layer || !IMG_GAMES_STACK) return;
+  const el = document.createElement("img");
+  el.src = IMG_GAMES_STACK;
+  el.alt = "";
+  el.className = "about-games-img";
+  layer.appendChild(el);
+ }catch(err){ console.warn("About games image failed:", err); }
+})();
+
+/* ===================== CONTACT — SWINGING RETRO PHONE ===================== */
+(function(){
+ try{
+  const layer = document.getElementById("contactAnimLayer");
+  if(!layer || !IMG_PHONE2) return;
+  const el = document.createElement("img");
+  el.src = IMG_PHONE2;
+  el.alt = "";
+  el.className = "phone2-swing";
+  layer.appendChild(el);
+ }catch(err){ console.warn("Contact phone image failed:", err); }
+})();
+
+/* ===================== SVC CARD TILT ===================== */
+document.querySelectorAll("[data-tilt]").forEach(card=>{
+  card.addEventListener("mousemove", e=>{
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left)/r.width - 0.5;
+    const y = (e.clientY - r.top)/r.height - 0.5;
+    card.style.transform = `perspective(700px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateY(-6px)`;
+  });
+  card.addEventListener("mouseleave", ()=>{ card.style.transform = "perspective(700px) rotateY(0) rotateX(0)"; });
+});
+
+/* ===================== PRICING RENDER ===================== */
+const priceGrid = document.getElementById("priceGrid");
+Object.entries(PRICING).forEach(([name,data])=>{
+  const rows = data.rows.map(([d,p])=>`<div class="price-row"><span class="dur">${d}</span><span class="amt">₹${p}</span></div>`).join("");
+  priceGrid.insertAdjacentHTML("beforeend", `
+    <div class="price-card reveal">
+      <span class="tag">${data.icon}</span>
+      <h3>${name}</h3>
+      <span class="unit">Hourly Pricing</span>
+      ${rows}
+    </div>`);
+});
+
+/* ===================== BOOKING LOGIC ===================== */
+const slotGrid = document.getElementById("slotGrid");
+let selectedSlot = null;
+function renderSlots(){
+  slotGrid.innerHTML = "";
+  TIME_SLOTS.forEach(t=>{
+    const booked = BOOKED_DEMO.includes(t);
+    const div = document.createElement("div");
+    div.className = "slot" + (booked ? " booked" : "");
+    div.textContent = t;
+    if(!booked){
+      div.addEventListener("click", ()=>{
+        document.querySelectorAll(".slot").forEach(s=>s.classList.remove("selected"));
+        div.classList.add("selected");
+        selectedSlot = t;
+        updateSummary();
+      });
+    }
+    slotGrid.appendChild(div);
+  });
+}
+renderSlots();
+
+const bkGame = document.getElementById("bkGame");
+const bkDate = document.getElementById("bkDate");
+const bkDuration = document.getElementById("bkDuration");
+const bkPlayers = document.getElementById("bkPlayers");
+[bkGame,bkDate,bkDuration,bkPlayers].forEach(el=>el.addEventListener("change", updateSummary));
+
+function updateSummary(){
+  document.getElementById("sGame").textContent = bkGame.value;
+  document.getElementById("sDate").textContent = bkDate.value || "—";
+  document.getElementById("sSlot").textContent = selectedSlot || "—";
+  document.getElementById("sDur").textContent = bkDuration.value + (bkDuration.value==="1" ? " Hour" : " Hours");
+  document.getElementById("sPlayers").textContent = bkPlayers.value;
+  const total = HOURLY_RATE[bkGame.value] * parseInt(bkDuration.value);
+  document.getElementById("sTotal").textContent = total;
+  document.getElementById("payBtnAmt").textContent = total;
+}
+updateSummary();
+
+function showModal(id){ document.getElementById(id).classList.add("show"); }
+function closeModal(id){ document.getElementById(id).classList.remove("show"); }
+
+function confirmBooking(){
+  if(!bkDate.value || !selectedSlot || !document.getElementById("bkName").value || !document.getElementById("bkPhone").value){
+    alert("Please fill in date, time slot, name and phone number to confirm your booking.");
+    return;
+  }
+  document.getElementById("bookingId").textContent = "JJ-" + Math.floor(100000+Math.random()*900000);
+  showModal("bookModal");
+}
+
+document.querySelectorAll(".pm").forEach(pm=>{
+  pm.addEventListener("click", ()=>{
+    document.querySelectorAll(".pm").forEach(x=>x.classList.remove("active"));
+    pm.classList.add("active");
+  });
+});
+function payNow(){
+  const amt = document.getElementById("sTotal").textContent;
+  const method = document.querySelector(".pm.active").dataset.m;
+  document.getElementById("paidAmt").textContent = amt;
+  document.getElementById("paidMethod").textContent = method;
+  document.getElementById("payId").textContent = "TXN-" + Math.floor(100000000+Math.random()*900000000);
+  showModal("payModal");
+}
+
+/* ===================== TESTIMONIALS ===================== */
+const REVIEWS = [
+  {name:"Aarav Mehta", role:"Valorant Grinder", img:"https://i.pravatar.cc/100?img=12", text:"Best ping in the city, hands down. My rank finally stopped blaming the internet."},
+  {name:"Simran Kaur", role:"Weekend Regular", img:"https://i.pravatar.cc/100?img=32", text:"The PS5 pods are so comfortable I lost track of time — twice."},
+  {name:"Rohan Verma", role:"Sim Racing Fan", img:"https://i.pravatar.cc/100?img=51", text:"That racing simulator rig is unreal. Force feedback feels like a real cockpit."},
+  {name:"Ananya Iyer", role:"Casual Player", img:"https://i.pravatar.cc/100?img=45", text:"Booked a slot in seconds, staff were super chill, RGB setup is *chef's kiss*."},
+  {name:"Kabir Singh", role:"Esports Squad Lead", img:"https://i.pravatar.cc/100?img=15", text:"We host our scrims here every week now. Zero lag, great vibe."},
+  {name:"Meera Nair", role:"First-timer", img:"https://i.pravatar.cc/100?img=47", text:"Never gamed on a PC this fast. Genuinely felt like a mini arcade upgrade."}
+];
+const tsTrack = document.getElementById("tsTrack");
+[...REVIEWS, ...REVIEWS].forEach(r=>{
+  tsTrack.insertAdjacentHTML("beforeend", `
+    <div class="tcard">
+      <div class="who"><img src="${r.img}" alt="${r.name}"><div><div class="name">${r.name}</div><div class="role">${r.role}</div></div></div>
+      <div class="stars">★★★★★</div>
+      <p>"${r.text}"</p>
+    </div>`);
+});
+
+/* ===================== GALLERY ===================== */
+const galleryGrid = document.getElementById("galleryGrid");
+const GALLERY_PHOTOS = [
+  {id:"30469971", cap:"Gaming PC — RGB Rig"},
+  {id:"30469973", cap:"Gaming PC — 240Hz Desk Setup"},
+  {id:"32967534", cap:"PlayStation 5 Pod"},
+  {id:"34956925", cap:"PlayStation 5 Display"},
+  {id:"13189272", cap:"PlayStation 4 Console"},
+  {id:"18966450", cap:"Racing Sim Cockpit"},
+  {id:"28993113", cap:"Racing Sim Arena"},
+  {id:"29850671", cap:"Front Counter"},
+  {id:"18925023", cap:"Cold Drinks Fridge"}
+];
+GALLERY_PHOTOS.forEach(p=>{
+  const url = `https://images.pexels.com/photos/${p.id}/pexels-photo-${p.id}.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop`;
+  galleryGrid.insertAdjacentHTML("beforeend", `
+    <div class="gal-item">
+      <img src="${url}" alt="${p.cap}" loading="lazy">
+      <div class="cap">${p.cap}</div>
+    </div>`);
+});
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightbox-img");
+galleryGrid.addEventListener("click", e=>{
+  const item = e.target.closest(".gal-item");
+  if(item){
+    lightboxImg.src = item.querySelector("img").src;
+    lightbox.classList.add("show");
+  }
+});
+document.getElementById("lightbox-close").addEventListener("click", ()=>lightbox.classList.remove("show"));
+lightbox.addEventListener("click", e=>{ if(e.target===lightbox) lightbox.classList.remove("show"); });
+</script>
+</body>
+</html>
